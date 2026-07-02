@@ -549,9 +549,14 @@ for ax, (label, color, title) in zip(axes, [
     ax.set_facecolor(AXBG)
     texts = df[df["sentiment"]==label]["clean_text"].str.split().explode()
     words = [w for w in texts if w not in STOP and len(w) > 2]
-    top15 = pd.Series(Counter(words).most_common(15)).apply(
-        lambda x: x if isinstance(x, tuple) else x)
     top15 = Counter(words).most_common(15)
+    if not top15:
+        ax.text(0.5, 0.5, "No words available",
+                ha="center", va="center", transform=ax.transAxes,
+                color="white", fontsize=11)
+        ax.set_title(title, color="white", fontsize=13, fontweight="bold")
+        ax.set_xlabel("Word Frequency"); no_spine(ax); ax.grid(axis="x")
+        continue
     words_list = [w for w,_ in top15]
     counts     = [c for _,c in top15]
     words_list.reverse(); counts.reverse()
